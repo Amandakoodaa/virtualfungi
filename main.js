@@ -1,15 +1,12 @@
 let network;
 let grid;
 let col = 20;
-let font;
 let w;
 let h;
 let seed = 1;
-let img3;
-let img;
+let img, img2;
 let speed = 30;
 let count = 0;
-let sound;
 
 let searchInput;
 let searchText = "";
@@ -18,16 +15,15 @@ let conflicts = [];
 
 let scl = 3;
 let cols, rows;
-
+//VAriables for the algorithm.
+//If changed cool things happen
 let range = 10;
 let branchingD = 14;
 let neighbourAvoidance = 0.8;
 let nutrientWeight = 2.0;
 let forwardPersistence = 1.0;
-
 let noiseV = 0.4;
 let branchNoise = 0.3;
-
 let growthStep = 1;
 let maxAttempts = 3;
 
@@ -38,26 +34,30 @@ async function setup() {
     textFont('Verdana');
 
     createCanvas(w, h);
-    // font = loadFont("photos/IBM_Plex_Mono/IBMPlexMono-BoldItalic.ttf");
-    img3 = loadImage('photos/IMG_20220510_0039 (1).jpg');
-    sound = loadSound('photos/476836__richwise__phone-short-buzz.wav');
-    //https://ejatlas.org/api/v1/conflicts/?limit=4598&offset=&search=
+    //Background image for the canvas making it noisy-looking
+    img2 = loadImage('photos/IMG_20220510_0039 (1).jpg');
+    //Load data from api and parse it
     const response = await fetch('https://ejatlas.org/api/v1/conflicts/?limit=50&offset=&search=')
     const data = await response.json();
     dataInfo = data.results;
     conflicts = dataInfo.map(i => new Conflict(i));
-    console.log(conflicts)
+    //Scales the grid
     cols = floor(w / scl);
     rows = floor(h / scl);
-
+    //Creates a grid
     grid = new Grid(cols, rows);
+    //Adds an event listener for the search bar
     searchInput = select("#searchInput");
     searchInput.elt.addEventListener("keydown", handleSearch);
-
+    //Creates a network
     network = new Network(grid);
+    //CHange the frame rate according to set variables
     frameRate(speed);
+
     pixelDensity(1);
     background(col);
+
+    //Make some noise
     img = createImage(w, h);
     img.loadPixels();
     for (let i = 0; i < 200000; i++) {
@@ -75,46 +75,52 @@ async function setup() {
 
 function draw() {
     if (network) {
-        if (network.active) {
-            if (network.growing) {
-                network.grow();
-            } else {
-                background(col, 60);
-                network.shrink()
-            }
+        if (network.growing) {
+            //Grow network. Check network grow function
+            network.grow();
+        } else {
+            background(col, 60);
+            //Shrink network. check network class
+            network.shrink();
         }
+
+        //Draw network
         network.show();
+        //Some effects
         blendMode(DARKEST);
-        image(img3, 0, 0, w, h);
+        image(img2, 0, 0, w, h);
         image(img, 0, 0);
-        blendMode(BLEND)
+        blendMode(BLEND);
+        //Draws each conflict object
         conflicts.forEach(n => n.show())
     }
 }
-
+// Called when a search is made
 async function handleSearch(event) {
+    //Enter pressed
     if (event.key === "Enter") {
         searchText = searchInput.value();
-        console.log("Searching for:", searchText);
 
+        //Fetch the result of search
         const response = await fetch('https://ejatlas.org/api/v1/conflicts/?search=' + searchText + '&limit=50&offset=0');
         const data = await response.json();
         dataInfo = data.results;
         conflicts = dataInfo.map(i => new Conflict(i));
-        console.log(conflicts)
 
+        //Make new grid and network
         if (network) {
             grid = new Grid(cols, rows);
             conflicts = dataInfo.map(i => new Conflict(i));
             network = new Network(grid);
             background(col);
-            blendMode(DARKEST)
+            blendMode(DARKEST);
             image(img, 0, 0);
-            blendMode(BLEND)
+            blendMode(BLEND);
         }
     }
 }
-
+//Making stuff responsive.
+//Lets create new grid and network everytime the window is resized 
 function windowResized() {
     w = windowWidth;
     h = windowHeight;

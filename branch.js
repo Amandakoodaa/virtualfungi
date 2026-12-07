@@ -1,3 +1,4 @@
+//Class for branches between the nodes
 class Branch {
     constructor(parent, pos, dir, start, end) {
         this.pos = pos.copy();
@@ -5,14 +6,8 @@ class Branch {
         this.dir = dir.copy();
         this.origDir = this.dir.copy();
         this.random = random();
-
         this.startNode = start;
         this.endNode = end;
-        if (this.startNode !== null && this.endNode !== null) {
-
-            this.a = this.startNode.pos.copy().mult(scl);
-            this.b = this.endNode.pos.copy().mult(scl);
-        }
     }
 
     show() {
@@ -32,10 +27,7 @@ class Branch {
                 circle(b.x, b.y, 8);
                 let x = random(-100, 100) * this.dir.x + a.x;
                 let y = random(-100, 100) * this.dir.y + a.y;
-                circle(x, y, 1.5);
-                if (this.random > 0.9) {
-                    circle(x, y, 3);
-                }
+                circle(x, y, 2);
             }
 
 

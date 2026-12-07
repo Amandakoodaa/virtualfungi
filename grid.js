@@ -1,3 +1,5 @@
+//The grid where the network is positioned
+//HAs some helper functions 
 class Grid {
     constructor(x, y) {
         this.x = x;
@@ -12,7 +14,6 @@ class Grid {
 
     inBounds(x, y) {
         let bounds = x >= 0 && x < this.x && y >= 0 && y < this.y;
-        //let bounds = dist(this.x / 2, this.y / 2, x, y) > min(this.x, this.y)
         return bounds;
     }
 
@@ -33,8 +34,6 @@ class Grid {
             let i = this.getIndex(x, y);
             if (this.grid[i] === 0) {
                 this.grid[i] = node;
-                // let colors = this.getPixel(x, y);
-                // node.grey = colors.grey;
                 return true;
             }
         }
